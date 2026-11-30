@@ -1,1 +1,1 @@
-return assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/whoislinse/linse-hub/6f5bb3a384e87e745edefb2b1c7c6f4982ca05fe/SuperExternal.luau"), "@linse-hub/SuperExternal.luau"))()
+return assert(loadstring(game:HttpGet("https://raw.githubusercontent.com/whoislinse/linse-hub/826c4a3620f9edc9ba0d546b5e931e1e75e0e73d/SuperExternal.luau"), "@linse-hub/SuperExternal.luau"))()
