@@ -51,7 +51,7 @@ def main():
     args = parser.parse_args()
     result = bundle()
     if args.check:
-        if not OUTPUT.is_file() or OUTPUT.read_bytes() != result.encode("utf-8"):
+        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != result:
             parser.exit(1, "SuperExternal.luau is out of date. Run python build.py.\n")
     else:
         OUTPUT.write_text(result, encoding="utf-8", newline="\n")
