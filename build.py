@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT / "SuperExternal.luau"
-MODULES = ("Theme", "Fixtures", "Assets", "Widgets", "Navigation", "Controls", "Panel", "Bootstrap")
+MODULES = ("Theme", "Fixtures", "Assets", "Motion", "Widgets", "Navigation", "Controls", "Panel", "Bootstrap")
 
 
 def lua_bytes(data):

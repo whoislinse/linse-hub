@@ -25,12 +25,16 @@ function Bootstrap.mount(modules, atlas, fontUri)
         return nil
     end
 
+    local guiService = game:GetService("GuiService")
+
     local ctx = {
         art = modules.Assets.load(atlas),
         fixtures = modules.Fixtures,
         fonts = modules.Theme.fallbackFonts(),
         theme = modules.Theme,
         widgets = modules.Widgets,
+        motion = modules.Motion.new(game:GetService("TweenService"), guiService),
+        duration = modules.Motion,
         scale = 1,
         state = {search = "", query = "", toggles = {}, sliders = {Punch = 0, Run = 0}},
     }
@@ -77,12 +81,18 @@ function Bootstrap.mount(modules, atlas, fontUri)
             end
         end),
         input.WindowFocusReleased:Connect(ctx.cancelDrag),
+        guiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
+            if guiService.ReducedMotionEnabled then
+                ctx.motion.finishAll()
+            end
+        end),
     }
 
     local alive = true
     gui.Destroying:Connect(function()
         alive = false
         ctx.cancelDrag()
+        ctx.motion.destroy()
         for _, connection in ipairs(connections) do
             connection:Disconnect()
         end

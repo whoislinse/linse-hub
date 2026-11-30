@@ -68,6 +68,41 @@ function Widgets.button(parent, name, x, y, w, h)
     })
 end
 
+function Widgets.hoverLayer(ctx, row, width, height, radius)
+    local layer = Widgets.surface(row, "Hover", 0, 0, width, height, ctx.theme.Text, radius)
+    layer.BackgroundTransparency = 1
+    return layer
+end
+
+function Widgets.bindHover(ctx, hit, target, property, idle, highlighted)
+    local hovered = false
+    local selected = false
+    local showing = false
+    local function update()
+        local visible = hovered or selected
+        if showing ~= visible then
+            showing = visible
+            ctx.motion.play(target, ctx.duration.Hover, {[property] = visible and highlighted or idle})
+        end
+    end
+    hit.MouseEnter:Connect(function()
+        hovered = true
+        update()
+    end)
+    hit.MouseLeave:Connect(function()
+        hovered = false
+        update()
+    end)
+    hit.SelectionGained:Connect(function()
+        selected = true
+        update()
+    end)
+    hit.SelectionLost:Connect(function()
+        selected = false
+        update()
+    end)
+end
+
 local function textSprite(ctx, value, size, weight)
     if ctx.art.textImage and not ctx.customFont then
         return ctx.art.text[size .. ":" .. weight .. ":" .. value]
@@ -157,7 +192,7 @@ function Widgets.image(ctx, parent, name, x, y, w, h, fallback, color)
 
     return create("ImageLabel", parent, {
         Name = name,
-        Position = pixel(x, y),
+        Position = pixel(math.round(x), math.round(y)),
         Size = pixel(w, h),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -209,6 +244,7 @@ end
 function Widgets.slider(ctx, parent, x, y, w, value, changed)
     local hit = Widgets.button(parent, "Slider", x, y, w, 30)
     local track = Widgets.surface(hit, "Track", 5, 13, w - 10, 5, ctx.theme.Track, 3)
+    Widgets.bindHover(ctx, hit, track, "BackgroundColor3", ctx.theme.Track, ctx.theme.Track:Lerp(ctx.theme.Text, 0.16))
     local fill = Widgets.surface(track, "Fill", 0, 0, 0, 5, ctx.theme.Accent, 3)
     local thumb = Widgets.surface(track, "Thumb", 0, 0, 10, 10, ctx.theme.Thumb, 5)
     thumb.AnchorPoint = middle
@@ -256,14 +292,16 @@ function Widgets.toggle(ctx, parent, x, y, enabled)
     local edge = Widgets.stroke(base, ctx.theme.ToggleEdge)
     local knob = Widgets.surface(base, "Thumb", -1, -1, 13, 13, ctx.theme.Thumb, 7)
     Widgets.stroke(knob, ctx.theme.Text, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
-    local function show(value)
-        base.BackgroundColor3 = value and ctx.theme.Accent or ctx.theme.ToggleTrack
-        edge.Color = value and ctx.theme.AccentText or ctx.theme.ToggleEdge
-        knob.Position = pixel(value and 19 or -1, -1)
+    local function show(value, seconds)
         base:SetAttribute("Enabled", value)
+        ctx.motion.play(base, seconds, {BackgroundColor3 = value and ctx.theme.Accent or ctx.theme.ToggleTrack})
+        ctx.motion.play(edge, seconds, {Color = value and ctx.theme.AccentText or ctx.theme.ToggleEdge})
+        ctx.motion.play(knob, seconds, {Position = pixel(value and 19 or -1, -1)})
     end
-    show(enabled)
-    return show
+    show(enabled, 0)
+    return function(value)
+        show(value, ctx.duration.Toggle)
+    end
 end
 
 function Widgets.resetScroll(scroll)

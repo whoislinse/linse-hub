@@ -35,7 +35,9 @@ function Panel.mount(ctx, root, navigation, controls)
         local bodyHeight = height - headerHeight - 2
 
         local ribbon = w.surface(canvas, "Ribbon", 1, 1, inner, 23, t.Accent, 8, t.RibbonStops, 77)
-        w.image(ctx, ribbon, "RibbonTexture", 0, 0, inner, 22)
+        local ribbonSplit = math.floor(inner / 2)
+        w.image(ctx, ribbon, "RibbonTextureLeft", 0, 0, ribbonSplit, 22)
+        w.image(ctx, ribbon, "RibbonTextureRight", ribbonSplit, 0, inner - ribbonSplit, 22)
         w.image(ctx, ribbon, "RibbonWordmark", (inner - 128) / 2, 0, 128, 23, "Super External", t.Canvas)
         w.frame(ribbon, "Rule", 0, 22, inner, 1, Color3.fromHex("6E2807"))
         local header = w.frame(canvas, "Header", 1, 24, inner, headerHeight - 23, t.Header)
@@ -66,10 +68,12 @@ function Panel.mount(ctx, root, navigation, controls)
         w.image(ctx, placeholder, "Search", 0, 5, 15, 15, "⌕", t.Muted)
         w.text(ctx, placeholder, "SearchLabel", "Pesquisar", 18, 0, 66, 26, 14, Color3.fromHex("A39C9B"))
         local searchInput = w.textBox(ctx, search, 5, 0, searchWidth - 10, 26)
+        w.bindHover(ctx, searchInput, search, "BackgroundColor3", t.Search, t.Search:Lerp(t.Text, 0.055))
         searchInput.Text = ctx.state.search
         placeholder.Visible = searchInput.Text == ""
 
         local body = w.frame(canvas, "Body", 1, headerHeight + 1, inner, bodyHeight)
+        body.ClipsDescendants = compact
         local main = w.frame(body, "Main", compact and 0 or 249, 0, compact and inner or 649, bodyHeight)
         main.ClipsDescendants = true
         controlView = controls.build(ctx, main, compact and inner or 649, bodyHeight, compact)
@@ -77,12 +81,23 @@ function Panel.mount(ctx, root, navigation, controls)
 
         local side
         local function showNavigation(visible)
+            if ctx.navigationOpen == visible then
+                return
+            end
             ctx.navigationOpen = visible
-            side.Visible = visible
             if visible then
                 ctx.cancelDrag()
                 controlView.hideTooltip()
+                main.Interactable = false
+                side.Visible = true
             end
+            side.Interactable = visible
+            ctx.motion.play(side, ctx.duration.Drawer, {Position = pixel(visible and 0 or -side.Size.X.Offset, 0)}, function()
+                if not ctx.navigationOpen then
+                    side.Visible = false
+                    main.Interactable = true
+                end
+            end)
         end
         side = navigation.build(ctx, body, bodyHeight, compact, function()
             showNavigation(false)
@@ -90,8 +105,12 @@ function Panel.mount(ctx, root, navigation, controls)
         if compact then
             side.ZIndex = 4
             side.Visible = false
+            side.Interactable = false
+            side.Position = pixel(-side.Size.X.Offset, 0)
             local menu = w.button(header, "NavigationMenu", inner - 43, 0, 38, 30)
+            local hover = w.hoverLayer(ctx, menu, 38, 30, 4)
             w.text(ctx, menu, "MenuLabel", "≡", 0, 0, 38, 30, 22, t.Text, 600, center)
+            w.bindHover(ctx, menu, hover, "BackgroundTransparency", 1, 0.94)
             menu.Activated:Connect(function()
                 showNavigation(not ctx.navigationOpen)
             end)

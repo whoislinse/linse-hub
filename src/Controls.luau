@@ -43,6 +43,7 @@ function Controls.build(ctx, parent, width, height, compact)
     local expanded = false
 
     local function hideTooltip()
+        ctx.motion.cancel(tooltip)
         tooltip.Visible = false
         armorActive = false
         expanded = false
@@ -59,14 +60,18 @@ function Controls.build(ctx, parent, width, height, compact)
             return
         end
         local x = compact and 9 or width - tooltipWidth - 15
-        tooltip.Position = pixel(x, math.clamp(y + rowHeight - 2, 0, height - tooltipHeight))
+        local top = math.clamp(y + rowHeight - 2, 0, height - tooltipHeight)
         hint.Visible = compact or expanded
         if preview then
             preview.Visible = not expanded
         end
         hint.Text = expanded and "Colete Máximo • Valor de demonstração: 0"
             or 'Pressione <font color="#E8E2DF"><b>H</b></font> para ver mais informações de <b>Colete Máximo</b>'
-        tooltip.Visible = true
+        if not tooltip.Visible then
+            tooltip.Position = pixel(x, math.max(0, top - 4))
+            tooltip.Visible = true
+            ctx.motion.play(tooltip, ctx.duration.Tooltip, {Position = pixel(x, top)})
+        end
     end
 
     scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(hideTooltip)
@@ -74,6 +79,10 @@ function Controls.build(ctx, parent, width, height, compact)
     local function primary(entry, y)
         local gradient = entry.warning and t.WarningStops or t.RowStops
         local row = w.surface(body, entry.id, gutter, y, contentWidth, rowHeight, t.Control, 5, gradient, entry.warning and 0 or 90)
+        local hover
+        if entry.id == "Armor" then
+            hover = w.hoverLayer(ctx, row, contentWidth, rowHeight, 5)
+        end
         local sliderWidth = compact and math.floor(contentWidth * 0.43) or 284
         local labelWidth = entry.slider and contentWidth - sliderWidth - 52 or contentWidth - 107
         w.image(ctx, row, entry.icon, 7, (rowHeight - 25) / 2, 26, 25, "·", t.Text)
@@ -91,6 +100,7 @@ function Controls.build(ctx, parent, width, height, compact)
         if entry.id == "Armor" then
             armor = row
             local hit = w.button(row, "ArmorInfo", 0, 0, contentWidth, rowHeight)
+            w.bindHover(ctx, hit, hover, "BackgroundTransparency", 1, 0.94)
             local function open()
                 armorActive = true
                 showTooltip()
@@ -113,10 +123,13 @@ function Controls.build(ctx, parent, width, height, compact)
 
     local function toggle(entry, x, y)
         local row = w.surface(body, entry.icon, x, y, colWidth, rowHeight, t.Control, 5, t.RowStops, 90)
+        local hover = w.hoverLayer(ctx, row, colWidth, rowHeight, 5)
         w.image(ctx, row, entry.icon, 10, (rowHeight - 29) / 2, 30, 29, "·", t.Text)
         w.text(ctx, row, "Label", entry.label, 45, 0, colWidth - 103, rowHeight, 15, t.Muted)
         local show = w.toggle(ctx, row, colWidth - 47, (rowHeight - 12) / 2, ctx.state.toggles[entry.icon] == true)
-        w.button(row, "ToggleInput", 0, 0, colWidth, rowHeight).Activated:Connect(function()
+        local hit = w.button(row, "ToggleInput", 0, 0, colWidth, rowHeight)
+        w.bindHover(ctx, hit, hover, "BackgroundTransparency", 1, 0.94)
+        hit.Activated:Connect(function()
             local nextValue = not ctx.state.toggles[entry.icon]
             ctx.state.toggles[entry.icon] = nextValue
             show(nextValue)
@@ -170,6 +183,7 @@ function Controls.build(ctx, parent, width, height, compact)
 
             for i, entry in ipairs(locations) do
                 local row = w.surface(list, entry.icon, 0, (i - 1) * 38, listWidth, 34, t.Control, 4, t.DestinationStops, 90)
+                local hover = w.hoverLayer(ctx, row, listWidth, 34, 4)
                 w.image(ctx, row, entry.icon, 5, 5, 24, 24, "·", t.Muted)
                 local coordinatesWidth = compact and 119 or 150
                 local label = w.text(ctx, row, "Label", entry.label, 35, 0, listWidth - coordinatesWidth - 48, 34, 15, t.Muted)
@@ -178,7 +192,9 @@ function Controls.build(ctx, parent, width, height, compact)
                     label.TextColor3 = t.AccentText
                     selectedLabel = label
                 end
-                w.button(row, "ChooseDestination", 0, 0, listWidth, 34).Activated:Connect(function()
+                local hit = w.button(row, "ChooseDestination", 0, 0, listWidth, 34)
+                w.bindHover(ctx, hit, hover, "BackgroundTransparency", 1, 0.94)
+                hit.Activated:Connect(function()
                     if selectedLabel then
                         selectedLabel.TextColor3 = t.Muted
                     end

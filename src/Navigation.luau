@@ -25,9 +25,13 @@ function Navigation.build(ctx, parent, height, compact, close)
         for _, item in ipairs(group.items) do
             local selected = item[2] == "Self"
             local row = w.frame(scroll, item[2] .. "Navigation", 0, top, 226, 34)
+            local hover
             if selected then
                 row.BackgroundTransparency = 0
                 w.gradient(row, t.ActiveStops, 0)
+                if compact then
+                    hover = w.hoverLayer(ctx, row, 226, 34, 0)
+                end
                 w.frame(row, "SelectedEdge", 0, 0, 3, 34, Color3.fromHex("C0500E"))
                 local ring = w.surface(row, "SelectedRing", 202, 9, 16, 16, Color3.fromHex("22100A"), 8)
                 w.stroke(ring, Color3.fromHex("6D331C"))
@@ -37,7 +41,9 @@ function Navigation.build(ctx, parent, height, compact, close)
             w.image(ctx, row, item[2], 15, 6, 24, 23, "·", color)
             w.text(ctx, row, "Label", item[1], 47, 0, 149, 34, 15, color)
             if selected and compact then
-                w.button(row, "CloseNavigation", 0, 0, 226, 34).Activated:Connect(close)
+                local hit = w.button(row, "CloseNavigation", 0, 0, 226, 34)
+                w.bindHover(ctx, hit, hover, "BackgroundTransparency", 1, 0.94)
+                hit.Activated:Connect(close)
             end
             top += 36
         end
