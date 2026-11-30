@@ -27,17 +27,28 @@ function Panel.mount(ctx, root, navigation, controls)
         end
 
         window.Size = pixel(width, height + 34)
-        canvas = w.surface(window, "Panel", 0, 0, width, height, t.Canvas, 10)
+        local panelRadius = 10
+        canvas = w.surface(window, "Panel", 0, 0, width, height, t.Canvas, panelRadius)
         canvas.Active = true
-        w.stroke(canvas, t.Border)
+        w.stroke(canvas, t.Border).BorderStrokePosition = Enum.BorderStrokePosition.Inner
         local inner = width - 2
         local headerHeight = compact and 82 or 70
         local bodyHeight = height - headerHeight - 2
 
-        local ribbon = w.surface(canvas, "Ribbon", 1, 1, inner, 23, t.Accent, 8, t.RibbonStops, 77)
+        local ribbon = w.surface(canvas, "Ribbon", 1, 1, inner, 23, t.Accent, nil, t.RibbonStops, 77)
+        local upperRadius = UDim.new(0, panelRadius - 1)
+        local ribbonCorners = w.corner(ribbon, 0)
+        ribbonCorners.TopLeftRadius = upperRadius
+        ribbonCorners.TopRightRadius = upperRadius
         local ribbonSplit = math.floor(inner / 2)
-        w.image(ctx, ribbon, "RibbonTextureLeft", 0, 0, ribbonSplit, 22)
-        w.image(ctx, ribbon, "RibbonTextureRight", ribbonSplit, 0, inner - ribbonSplit, 22)
+        local left = w.image(ctx, ribbon, "RibbonTextureLeft", 0, 0, ribbonSplit, 22)
+        local right = w.image(ctx, ribbon, "RibbonTextureRight", ribbonSplit, 0, inner - ribbonSplit, 22)
+        if left then
+            w.corner(left, 0).TopLeftRadius = upperRadius
+        end
+        if right then
+            w.corner(right, 0).TopRightRadius = upperRadius
+        end
         w.image(ctx, ribbon, "RibbonWordmark", (inner - 128) / 2, 0, 128, 23, "Super External", t.Canvas)
         w.frame(ribbon, "Rule", 0, 22, inner, 1, Color3.fromHex("6E2807"))
         local header = w.frame(canvas, "Header", 1, 24, inner, headerHeight - 23, t.Header)
