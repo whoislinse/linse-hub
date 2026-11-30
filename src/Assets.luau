@@ -25,6 +25,7 @@ function Assets.load(atlas)
         image = register(atlas.Paper),
         text = atlas.Text.sprites,
         textImage = register(atlas.Text),
+        textScale = atlas.Text.scale,
     }
 end
 

@@ -4,7 +4,7 @@ local pixel = UDim2.fromOffset
 function Navigation.build(ctx, parent, height, compact, close)
     local w = ctx.widgets
     local t = ctx.theme
-    local side = w.frame(parent, "Sidebar", 0, 0, 249, height, t.Canvas)
+    local side = w.frame(parent, "Sidebar", 0, 0, 249, height, compact and t.Canvas or nil)
     side.Active = true
     side.ClipsDescendants = true
     w.frame(side, "Rule", 248, 0, 1, height, t.Border)
@@ -53,7 +53,7 @@ function Navigation.build(ctx, parent, height, compact, close)
     if face and face:IsA("ImageLabel") then
         w.corner(face, 24)
     end
-    w.text(ctx, profile, "ProfileName", "RatinhoMenu", 65, 7, 132, 18, 13, t.Text, 400)
+    w.text(ctx, profile, "ProfileName", "linse", 65, 7, 132, 18, 13, t.Text, 400)
     w.image(ctx, profile, "Silver", 65, 25, 23, 17, "·", t.Text)
     w.text(ctx, profile, "Plan", "Silver", 92, 25, 34, 17, 12, t.Muted)
     local days = w.surface(profile, "DaysBadge", 128, 27, 60, 13, t.Track, 4)

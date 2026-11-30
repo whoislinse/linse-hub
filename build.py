@@ -28,7 +28,11 @@ def asset(key, filename, rectangles):
     png = (ROOT / "assets" / filename).read_bytes()
     sprites = json.loads((ROOT / "assets" / rectangles).read_text(encoding="utf-8"))
     digest = hashlib.sha256(png).hexdigest()[:16]
-    lines = [f"    {key} = {{", f'        filename = "{key.lower()}-{digest}.png",', "        sprites = {"]
+    lines = [f"    {key} = {{", f'        filename = "{key.lower()}-{digest}.png",']
+    if "scale" in sprites:
+        lines.append(f'        scale = {sprites["scale"]},')
+        sprites = sprites["sprites"]
+    lines.append("        sprites = {")
     for name, rect in sprites.items():
         coordinates = ", ".join(map(str, rect))
         escaped = json.dumps(name, ensure_ascii=False)

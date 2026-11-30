@@ -9,8 +9,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 FONT = Path(os.environ["WINDIR"]) / "Fonts" / "bahnschrift.ttf"
-SCALE = 2
+SCALE = 4
+TEXTURE_SCALE = 1.25
 WIDTH = 1024
+RENDER_WEIGHTS = {350: 410, 400: 475, 600: 640, 700: 700}
+ALPHA_RAMP = tuple(round(255 * (value / 255) ** 0.78) for value in range(256))
 STYLES = (
     (15, 350, 20, 0, (
         "Você", "Jogadores", "Atual", "Veículos", "Mira", "Armas", "Diversos",
@@ -24,7 +27,7 @@ STYLES = (
     (14, 350, 17, 0, ("Pesquisar", "Teleportar pro Waypoint", "Teleportar pro final da Rota")),
     (13, 350, 16, 0, ("Pressione", "para ver mais informações de", "Colete Máximo")),
     (12, 700, 15, 0, ("H",)),
-    (13, 400, 15, 0.01, ("RatinhoMenu",)),
+    (13, 400, 15, 0.01, ("linse",)),
     (12, 350, 14, 0, ("Silver",)),
     (11, 400, 14, 0.02, ("9999 dias",)),
     (14, 600, 18, 0.02, ("198", "0")),
@@ -38,13 +41,12 @@ STYLES = (
 @cache
 def face(size, weight):
     font = ImageFont.truetype(str(FONT), size * SCALE)
-    font.set_variation_by_axes([weight, 100])
+    font.set_variation_by_axes([RENDER_WEIGHTS[weight], 100])
     return font
 
 
 def render():
-    image = Image.new("RGBA", (WIDTH, 1024))
-    draw = ImageDraw.Draw(image)
+    image = Image.new("L", (WIDTH, 1024))
     sprites = {}
     x = y = 2
     row_height = 0
@@ -57,25 +59,34 @@ def render():
             origin = max(0, -left)
             width = math.ceil(origin + max(right, font.getlength(text)) + tracking * (len(text) - 1))
             scaled_height = height * SCALE
-            if x + width + 2 > WIDTH:
+            texture_width = math.ceil(width * TEXTURE_SCALE / SCALE)
+            texture_height = math.ceil(height * TEXTURE_SCALE)
+            if x + texture_width + 2 > WIDTH:
                 x, y = 2, y + row_height + 4
                 row_height = 0
 
-            baseline = y + (scaled_height - ascent - descent) / 2 + ascent
-            position = x + origin
+            mask = Image.new("L", (width, scaled_height))
+            draw = ImageDraw.Draw(mask)
+            baseline = (scaled_height - ascent - descent) / 2 + ascent
             if tracking:
                 for index, character in enumerate(text):
                     advance = font.getlength(text[:index]) + tracking * index
-                    draw.text((position + advance, baseline), character, "#FFFFFF", font, anchor="ls")
+                    draw.text((origin + advance, baseline), character, 255, font, anchor="ls")
             else:
-                draw.text((position, baseline), text, "#FFFFFF", font, anchor="ls")
+                draw.text((origin, baseline), text, 255, font, anchor="ls")
+            mask = mask.resize((texture_width, texture_height), Image.Resampling.LANCZOS)
+            image.paste(mask, (x, y))
 
-            sprites[f"{size}:{weight}:{text}"] = [x, y, width, scaled_height]
-            x += width + 4
-            row_height = max(row_height, scaled_height)
+            sprites[f"{size}:{weight}:{text}"] = [x, y, texture_width, texture_height]
+            x += texture_width + 4
+            row_height = max(row_height, texture_height)
 
-    image.crop((0, 0, WIDTH, y + row_height + 2)).save(ASSETS / "paper-text.png", optimize=True)
-    (ASSETS / "text.json").write_text(json.dumps(sprites, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    alpha = image.crop((0, 0, WIDTH, y + row_height + 2))
+    atlas = Image.new("RGBA", alpha.size, "white")
+    atlas.putalpha(alpha.point(ALPHA_RAMP))
+    atlas.save(ASSETS / "paper-text.png", optimize=True)
+    manifest = {"scale": TEXTURE_SCALE, "sprites": sprites}
+    (ASSETS / "text.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

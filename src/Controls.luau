@@ -165,7 +165,7 @@ function Controls.build(ctx, parent, width, height, compact)
                     end
                 end)
             end
-            w.rail(ctx, border, "DestinationRail", list, contentWidth - 12, 2, 6, 99, 0.66)
+            w.rail(ctx, border, "DestinationRail", list, contentWidth - 12, 2, 6, 99, 0.66, referenceOffset)
             local selectedLabel = nil
 
             for i, entry in ipairs(locations) do

@@ -62,15 +62,15 @@ function Panel.mount(ctx, root, navigation, controls)
 
         local searchWidth = compact and inner - 20 or 380
         local search = w.frame(header, "Search", compact and 10 or inner - 8 - searchWidth, compact and 30 or 9, searchWidth, 26, t.Search)
-        local placeholder = w.frame(search, "Placeholder", (searchWidth - 84) / 2, 0, 84, 26)
+        local placeholder = w.frame(search, "Placeholder", (searchWidth - 84) / 2 + 5, 0, 84, 26)
         w.image(ctx, placeholder, "Search", 0, 5, 15, 15, "⌕", t.Muted)
         w.text(ctx, placeholder, "SearchLabel", "Pesquisar", 18, 0, 66, 26, 14, Color3.fromHex("A39C9B"))
         local searchInput = w.textBox(ctx, search, 5, 0, searchWidth - 10, 26)
         searchInput.Text = ctx.state.search
         placeholder.Visible = searchInput.Text == ""
 
-        local body = w.frame(canvas, "Body", 1, headerHeight + 1, inner, bodyHeight, t.Canvas)
-        local main = w.frame(body, "Main", compact and 0 or 249, 0, compact and inner or 649, bodyHeight, t.Canvas)
+        local body = w.frame(canvas, "Body", 1, headerHeight + 1, inner, bodyHeight)
+        local main = w.frame(body, "Main", compact and 0 or 249, 0, compact and inner or 649, bodyHeight)
         main.ClipsDescendants = true
         controlView = controls.build(ctx, main, compact and inner or 649, bodyHeight, compact)
         controlView.render(ctx.state.query, true)
@@ -134,7 +134,7 @@ function Panel.mount(ctx, root, navigation, controls)
         local compact = available.X < 700
         local width = compact and math.max(256, math.floor(available.X - 20)) or 900
         local height = compact and math.max(320, math.min(720, math.floor(available.Y - 54))) or 720
-        local verticalPadding = compact and 12 or 48
+        local verticalPadding = compact and 12 or 36
         ctx.scale = math.clamp(math.min((available.X - 12) / width, (available.Y - verticalPadding) / (height + 34)), 0.01, 1)
         uiScale.Scale = ctx.scale
         if renderedWidth ~= width or renderedHeight ~= height or wasCompact ~= compact then

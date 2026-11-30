@@ -77,7 +77,7 @@ end
 
 function Widgets.textWidth(ctx, value, size, weight, fallback)
     local sprite = textSprite(ctx, value, size, weight)
-    return sprite and sprite[3] / 2 or fallback
+    return sprite and sprite[3] / ctx.art.textScale or fallback
 end
 
 function Widgets.text(ctx, parent, name, value, x, y, w, h, size, color, weight, align)
@@ -97,8 +97,9 @@ function Widgets.text(ctx, parent, name, value, x, y, w, h, size, color, weight,
     })
     label:SetAttribute("FontWeight", weight)
     local sprite = textSprite(ctx, value, size, weight)
-    if sprite and sprite[3] / 2 <= w then
-        local width, height = sprite[3] / 2, sprite[4] / 2
+    local textScale = ctx.art.textScale
+    if sprite and sprite[3] / textScale <= w then
+        local width, height = sprite[3] / textScale, sprite[4] / textScale
         local offset = 0
         if align == Enum.TextXAlignment.Center then
             offset = (w - width) / 2
@@ -108,8 +109,8 @@ function Widgets.text(ctx, parent, name, value, x, y, w, h, size, color, weight,
         label.TextTransparency = 1
         local bitmap = create("ImageLabel", label, {
             Name = "PaperText",
-            Position = pixel(offset, (h - height) / 2),
-            Size = pixel(width, height),
+            Position = UDim2.fromScale(offset / w, ((h - height) / 2 - 1) / h),
+            Size = UDim2.fromScale(width / w, height / h),
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             Image = ctx.art.textImage,
@@ -184,7 +185,7 @@ function Widgets.scroll(parent, name, x, y, w, h)
     })
 end
 
-function Widgets.rail(ctx, parent, name, scroll, x, y, w, h, fraction)
+function Widgets.rail(ctx, parent, name, scroll, x, y, w, h, fraction, startOffset)
     local rail = Widgets.surface(parent, name, x, y, w, h, ctx.theme.Rail, 3)
     local thumb = Widgets.surface(rail, "Thumb", 0, 0, w, 0, ctx.theme.RailThumb, 3)
     local function update()
@@ -192,7 +193,8 @@ function Widgets.rail(ctx, parent, name, scroll, x, y, w, h, fraction)
         local full = scroll.AbsoluteCanvasSize.Y
         local maxScroll = math.max(0, full - viewport)
         local thumbHeight = math.round(h * math.clamp(fraction or viewport / math.max(1, full), 0.12, 1))
-        local progress = maxScroll > 0 and math.clamp(scroll.CanvasPosition.Y / maxScroll, 0, 1) or 0
+        local start = (startOffset or 0) * ctx.scale
+        local progress = maxScroll > start and math.clamp((scroll.CanvasPosition.Y - start) / (maxScroll - start), 0, 1) or 0
         thumb.Size = pixel(w, thumbHeight)
         thumb.Position = pixel(0, (h - thumbHeight) * progress)
         thumb.Visible = maxScroll > 0
@@ -210,7 +212,7 @@ function Widgets.slider(ctx, parent, x, y, w, value, changed)
     local fill = Widgets.surface(track, "Fill", 0, 0, 0, 5, ctx.theme.Accent, 3)
     local thumb = Widgets.surface(track, "Thumb", 0, 0, 10, 10, ctx.theme.Thumb, 5)
     thumb.AnchorPoint = middle
-    Widgets.stroke(thumb, ctx.theme.Text, 1)
+    Widgets.stroke(thumb, ctx.theme.Text, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
 
     local function render(nextValue)
         value = math.clamp(nextValue, 0, 1)
@@ -253,7 +255,7 @@ function Widgets.toggle(ctx, parent, x, y, enabled)
     local base = Widgets.surface(parent, "Toggle", x, y, 31, 12, ctx.theme.ToggleTrack, 6)
     local edge = Widgets.stroke(base, ctx.theme.ToggleEdge)
     local knob = Widgets.surface(base, "Thumb", -1, -1, 13, 13, ctx.theme.Thumb, 7)
-    Widgets.stroke(knob, ctx.theme.Text, 1.5)
+    Widgets.stroke(knob, ctx.theme.Text, 2).BorderStrokePosition = Enum.BorderStrokePosition.Inner
     local function show(value)
         base.BackgroundColor3 = value and ctx.theme.Accent or ctx.theme.ToggleTrack
         edge.Color = value and ctx.theme.AccentText or ctx.theme.ToggleEdge
