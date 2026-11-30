@@ -68,6 +68,18 @@ function Widgets.button(parent, name, x, y, w, h)
     })
 end
 
+local function textSprite(ctx, value, size, weight)
+    if ctx.art.textImage and not ctx.customFont then
+        return ctx.art.text[size .. ":" .. weight .. ":" .. value]
+    end
+    return nil
+end
+
+function Widgets.textWidth(ctx, value, size, weight, fallback)
+    local sprite = textSprite(ctx, value, size, weight)
+    return sprite and sprite[3] / 2 or fallback
+end
+
 function Widgets.text(ctx, parent, name, value, x, y, w, h, size, color, weight, align)
     weight = weight or 350
     local label = create("TextLabel", parent, {
@@ -84,6 +96,33 @@ function Widgets.text(ctx, parent, name, value, x, y, w, h, size, color, weight,
         BorderSizePixel = 0,
     })
     label:SetAttribute("FontWeight", weight)
+    local sprite = textSprite(ctx, value, size, weight)
+    if sprite and sprite[3] / 2 <= w then
+        local width, height = sprite[3] / 2, sprite[4] / 2
+        local offset = 0
+        if align == Enum.TextXAlignment.Center then
+            offset = (w - width) / 2
+        elseif align == Enum.TextXAlignment.Right then
+            offset = w - width
+        end
+        label.TextTransparency = 1
+        local bitmap = create("ImageLabel", label, {
+            Name = "PaperText",
+            Position = pixel(offset, (h - height) / 2),
+            Size = pixel(width, height),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            Image = ctx.art.textImage,
+            ImageColor3 = label.TextColor3,
+            ImageRectOffset = Vector2.new(sprite[1], sprite[2]),
+            ImageRectSize = Vector2.new(sprite[3], sprite[4]),
+        })
+        label:GetPropertyChangedSignal("TextColor3"):Connect(function()
+            if bitmap.Parent then
+                bitmap.ImageColor3 = label.TextColor3
+            end
+        end)
+    end
     return label
 end
 
@@ -138,6 +177,7 @@ function Widgets.scroll(parent, name, x, y, w, h)
         BorderSizePixel = 0,
         ClipsDescendants = true,
         ScrollBarThickness = 0,
+        ScrollBarImageTransparency = 1,
         ScrollingDirection = Enum.ScrollingDirection.Y,
         VerticalScrollBarInset = Enum.ScrollBarInset.None,
         ElasticBehavior = Enum.ElasticBehavior.Never,
@@ -168,13 +208,13 @@ function Widgets.slider(ctx, parent, x, y, w, value, changed)
     local hit = Widgets.button(parent, "Slider", x, y, w, 30)
     local track = Widgets.surface(hit, "Track", 5, 13, w - 10, 5, ctx.theme.Track, 3)
     local fill = Widgets.surface(track, "Fill", 0, 0, 0, 5, ctx.theme.Accent, 3)
-    local thumb = Widgets.surface(track, "Thumb", 0, 0, 9, 9, ctx.theme.Thumb, 5)
+    local thumb = Widgets.surface(track, "Thumb", 0, 0, 10, 10, ctx.theme.Thumb, 5)
     thumb.AnchorPoint = middle
     Widgets.stroke(thumb, ctx.theme.Text, 1)
 
     local function render(nextValue)
         value = math.clamp(nextValue, 0, 1)
-        thumb.Position = UDim2.new(value, 0, 0.5, 0)
+        thumb.Position = UDim2.new(value, 2 - 4 * value, 0.5, 0)
         fill.Size = UDim2.new(value, 0, 1, 0)
         fill.Visible = value > 0
         hit:SetAttribute("Value", value)
@@ -210,14 +250,14 @@ function Widgets.slider(ctx, parent, x, y, w, value, changed)
 end
 
 function Widgets.toggle(ctx, parent, x, y, enabled)
-    local base = Widgets.surface(parent, "Toggle", x, y, 30, 12, ctx.theme.ToggleTrack, 6)
+    local base = Widgets.surface(parent, "Toggle", x, y, 31, 12, ctx.theme.ToggleTrack, 6)
     local edge = Widgets.stroke(base, ctx.theme.ToggleEdge)
-    local knob = Widgets.surface(base, "Thumb", 0, 0, 12, 12, ctx.theme.Thumb, 6)
-    Widgets.stroke(knob, ctx.theme.Text, 1)
+    local knob = Widgets.surface(base, "Thumb", -1, -1, 13, 13, ctx.theme.Thumb, 7)
+    Widgets.stroke(knob, ctx.theme.Text, 1.5)
     local function show(value)
         base.BackgroundColor3 = value and ctx.theme.Accent or ctx.theme.ToggleTrack
         edge.Color = value and ctx.theme.AccentText or ctx.theme.ToggleEdge
-        knob.Position = pixel(value and 18 or 0, 0)
+        knob.Position = pixel(value and 19 or -1, -1)
         base:SetAttribute("Enabled", value)
     end
     show(enabled)

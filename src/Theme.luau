@@ -28,7 +28,7 @@ local Theme = {
 }
 
 local weights = {
-    [350] = Enum.FontWeight.Light,
+    [350] = Enum.FontWeight.Regular,
     [400] = Enum.FontWeight.Regular,
     [600] = Enum.FontWeight.SemiBold,
     [700] = Enum.FontWeight.Bold,

@@ -50,11 +50,14 @@ function Panel.mount(ctx, root, navigation, controls)
         local crumbX = compact and logoWidth + 17 or 259
         local crumbWidth = compact and inner - crumbX - 47 or 220
         if not compact or crumbWidth >= 110 then
-            w.image(ctx, header, "Breadcrumb", crumbX, 12, 22, 21, "·", t.Text)
-            local crumb = w.text(ctx, header, "BreadcrumbLabel", "", crumbX + 28, 0, crumbWidth - 28, compact and 30 or 46, compact and 13 or 15)
-            crumb.RichText = true
             local prefix = compact and "" or "Navegando por "
-            crumb.Text = prefix .. '<font color="#E97B36">Você</font>'
+            local prefixWidth = compact and 0 or w.textWidth(ctx, prefix, 15, 350, 107)
+            local crumbHeight = compact and 30 or 46
+            w.image(ctx, header, "Breadcrumb", crumbX, compact and 4 or 12, 22, 21, "·", t.Text)
+            if not compact then
+                w.text(ctx, header, "BreadcrumbPrefix", prefix, crumbX + 28, 0, prefixWidth, crumbHeight, 15)
+            end
+            w.text(ctx, header, "BreadcrumbLabel", "Você", crumbX + 28 + prefixWidth, 0, crumbWidth - 28 - prefixWidth, crumbHeight, compact and 13 or 15, t.AccentText)
         end
 
         local searchWidth = compact and inner - 20 or 380
@@ -116,11 +119,11 @@ function Panel.mount(ctx, root, navigation, controls)
             local version = w.surface(canvas, "VersionBadge", 98, 66, 54, 19, Color3.fromHex("3C200E"), 3)
             version.ZIndex = 3
             w.stroke(version, Color3.fromHex("663818"))
-            w.text(ctx, version, "Version", "v3.8.6", 0, 0, 54, 19, 12, t.Text, 600, center)
+            w.text(ctx, version, "Version", "v3.8.6", 0, 0, 54, 19, 12, t.Text, 400, center)
         end
         credit = w.surface(window, "Credit", (width - 150) / 2, height + 8, 150, 26, t.Canvas, 4)
         w.stroke(credit, t.Border)
-        w.text(ctx, credit, "Attribution", "super-remake", 0, 0, 150, 26, 15, t.Muted, 700, center)
+        w.text(ctx, credit, "Attribution", "super-remake", 0, 0, 150, 26, 14, t.Text, 400, center)
     end
 
     local function fit()

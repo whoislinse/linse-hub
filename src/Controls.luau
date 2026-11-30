@@ -27,6 +27,16 @@ function Controls.build(ctx, parent, width, height, compact)
     local hint = w.text(ctx, tooltip, "Hint", "", 7, 0, tooltipWidth - 14, tooltipHeight, 13)
     hint.TextWrapped = compact
     hint.RichText = true
+    local preview
+    if not compact then
+        preview = w.frame(tooltip, "Preview", 0, 0, tooltipWidth, tooltipHeight)
+        w.text(ctx, preview, "Prompt", "Pressione", 7, 0, 61, 28, 13)
+        local key = w.surface(preview, "Keycap", 70, 6, 15, 15, t.Text, 2)
+        w.text(ctx, key, "Key", "H", 0, 0, 15, 15, 12, t.Canvas, 700, center)
+        w.text(ctx, preview, "Instruction", "para ver mais informações de", 89, 0, 177, 28, 13)
+        w.image(ctx, preview, "TooltipArmor", 268, 5, 17, 18, "·", t.Text)
+        w.text(ctx, preview, "ControlName", "Colete Máximo", 289, 0, 90, 28, 13)
+    end
     local body = nil
     local armor = nil
     local armorActive = false
@@ -50,6 +60,10 @@ function Controls.build(ctx, parent, width, height, compact)
         end
         local x = compact and 9 or width - tooltipWidth - 15
         tooltip.Position = pixel(x, math.clamp(y + rowHeight - 2, 0, height - tooltipHeight))
+        hint.Visible = compact or expanded
+        if preview then
+            preview.Visible = not expanded
+        end
         hint.Text = expanded and "Colete Máximo • Valor de demonstração: 0"
             or 'Pressione <font color="#E8E2DF"><b>H</b></font> para ver mais informações de <b>Colete Máximo</b>'
         tooltip.Visible = true
@@ -101,7 +115,7 @@ function Controls.build(ctx, parent, width, height, compact)
         local row = w.surface(body, entry.icon, x, y, colWidth, rowHeight, t.Control, 5, t.RowStops, 90)
         w.image(ctx, row, entry.icon, 10, (rowHeight - 29) / 2, 30, 29, "·", t.Text)
         w.text(ctx, row, "Label", entry.label, 45, 0, colWidth - 103, rowHeight, 15, t.Muted)
-        local show = w.toggle(ctx, row, colWidth - 46, (rowHeight - 12) / 2, ctx.state.toggles[entry.icon] == true)
+        local show = w.toggle(ctx, row, colWidth - 47, (rowHeight - 12) / 2, ctx.state.toggles[entry.icon] == true)
         w.button(row, "ToggleInput", 0, 0, colWidth, rowHeight).Activated:Connect(function()
             local nextValue = not ctx.state.toggles[entry.icon]
             ctx.state.toggles[entry.icon] = nextValue
@@ -112,11 +126,17 @@ function Controls.build(ctx, parent, width, height, compact)
     local function teleport(y, query, locations, shortcuts)
         local section = w.frame(body, "Teleport", gutter, y, contentWidth, 0)
         local ruleWidth = math.floor((contentWidth - 107) / 2)
-        local lineColor = Color3.fromHex("633317")
-        w.frame(section, "LeftRule", 0, 13, ruleWidth, 1, lineColor)
-        w.frame(section, "RightRule", contentWidth - ruleWidth, 13, ruleWidth, 1, lineColor)
-        w.stroke(w.surface(section, "LeftDot", ruleWidth - 3, 10, 6, 6, t.Canvas, 3), t.AccentText)
-        w.stroke(w.surface(section, "RightDot", contentWidth - ruleWidth - 3, 10, 6, 6, t.Canvas, 3), t.AccentText)
+        local lineColor = Color3.fromHex("E27933")
+        local left = w.frame(section, "LeftRule", 0, 13, ruleWidth, 1, lineColor)
+        local rightRule = w.frame(section, "RightRule", contentWidth - ruleWidth, 13, ruleWidth, 1, lineColor)
+        local leftFade = Instance.new("UIGradient")
+        local rightFade = Instance.new("UIGradient")
+        leftFade.Transparency = NumberSequence.new(1, 0.25)
+        rightFade.Transparency = NumberSequence.new(0.25, 1)
+        leftFade.Parent = left
+        rightFade.Parent = rightRule
+        w.stroke(w.surface(section, "LeftDot", ruleWidth - 4, 10, 7, 7, t.Canvas, 4), t.AccentText)
+        w.stroke(w.surface(section, "RightDot", contentWidth - ruleWidth - 3, 10, 7, 7, t.Canvas, 4), t.AccentText)
         w.text(ctx, section, "Heading", "Teleporte", ruleWidth, 0, contentWidth - 2 * ruleWidth, 27, 15, t.AccentText, 400, center)
 
         local offset = 35
@@ -136,7 +156,15 @@ function Controls.build(ctx, parent, width, height, compact)
             local border = w.surface(section, "DestinationPanel", 0, offset, contentWidth, 104, Color3.fromHex("1D100A"), 5)
             local listWidth = contentWidth - 24
             local list = w.scroll(border, "DestinationScroll", 9, 0, listWidth, 104)
-            list.CanvasSize = pixel(0, #locations * 38 + 4)
+            local referenceOffset = query == "" and not compact and 12 or 0
+            list.CanvasSize = pixel(0, #locations * 38 - 4 + referenceOffset)
+            if referenceOffset > 0 then
+                task.defer(function()
+                    if list.Parent then
+                        list.CanvasPosition = Vector2.new(0, referenceOffset * ctx.scale)
+                    end
+                end)
+            end
             w.rail(ctx, border, "DestinationRail", list, contentWidth - 12, 2, 6, 99, 0.66)
             local selectedLabel = nil
 

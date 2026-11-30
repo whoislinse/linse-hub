@@ -1,9 +1,8 @@
 local Assets = {}
 
-function Assets.load(atlas)
-    local render = {sprites = atlas.sprites}
-    if type(writefile) ~= "function" or type(getcustomasset) ~= "function" or not atlas.bytes then
-        return render
+local function register(atlas)
+    if type(writefile) ~= "function" or type(getcustomasset) ~= "function" then
+        return nil
     end
 
     local path = "super-external-gui/" .. atlas.filename
@@ -15,9 +14,18 @@ function Assets.load(atlas)
         return getcustomasset(path)
     end)
     if success and type(image) == "string" and image ~= "" then
-        render.image = image
+        return image
     end
-    return render
+    return nil
+end
+
+function Assets.load(atlas)
+    return {
+        sprites = atlas.Paper.sprites,
+        image = register(atlas.Paper),
+        text = atlas.Text.sprites,
+        textImage = register(atlas.Text),
+    }
 end
 
 return Assets

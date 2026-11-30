@@ -6,6 +6,11 @@ local function applyFonts(root, fonts)
         local weight = child:GetAttribute("FontWeight")
         if weight then
             child.FontFace = fonts[weight]
+            local bitmap = child:FindFirstChild("PaperText")
+            if bitmap then
+                bitmap:Destroy()
+                child.TextTransparency = 0
+            end
         end
     end
 end
@@ -95,6 +100,7 @@ function Bootstrap.mount(modules, atlas, fontUri)
             local fonts = modules.Theme.loadFonts(game:GetService("TextService"), fontUri)
             if fonts and alive and gui.Parent then
                 ctx.fonts = fonts
+                ctx.customFont = true
                 applyFonts(gui, fonts)
             end
         end)

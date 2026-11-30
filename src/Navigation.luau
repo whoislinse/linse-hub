@@ -53,11 +53,11 @@ function Navigation.build(ctx, parent, height, compact, close)
     if face and face:IsA("ImageLabel") then
         w.corner(face, 24)
     end
-    w.text(ctx, profile, "ProfileName", "RatinhoMenu", 65, 7, 132, 18, 14, t.Text, 600)
+    w.text(ctx, profile, "ProfileName", "RatinhoMenu", 65, 7, 132, 18, 13, t.Text, 400)
     w.image(ctx, profile, "Silver", 65, 25, 23, 17, "·", t.Text)
     w.text(ctx, profile, "Plan", "Silver", 92, 25, 34, 17, 12, t.Muted)
     local days = w.surface(profile, "DaysBadge", 128, 27, 60, 13, t.Track, 4)
-    w.text(ctx, days, "Days", "9999 dias", 0, 0, 60, 13, 11, t.Text, 700, Enum.TextXAlignment.Center)
+    w.text(ctx, days, "Days", "9999 dias", 0, 0, 60, 13, 11, t.Text, 400, Enum.TextXAlignment.Center)
     w.frame(profile, "Progress", 65, 45, 146, 3, Color3.fromHex("3B3B3C"))
     w.image(ctx, profile, "Settings", 201, 4, 20, 21, "⚙", t.Muted)
     return side
