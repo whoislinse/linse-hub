@@ -282,15 +282,14 @@ Modules.Widgets = (function()
 
     function Widgets.image(ctx, parent, name, x, y, w, h, fallback, color)
         local sprite = ctx.art.sprites[name]
-        local placeholder
-        if fallback and fallback ~= "" then
-            placeholder = Widgets.text(ctx, parent, name .. "Fallback", fallback, x, y, w, h, math.min(18, h), color, 600, Enum.TextXAlignment.Center)
-        end
         if not ctx.art.image or not sprite then
-            return placeholder
+            if fallback and fallback ~= "" then
+                return Widgets.text(ctx, parent, name .. "Fallback", fallback, x, y, w, h, math.min(18, h), color, 600, Enum.TextXAlignment.Center)
+            end
+            return nil
         end
 
-        local image = create("ImageLabel", parent, {
+        return create("ImageLabel", parent, {
             Name = name,
             Position = pixel(x, y),
             Size = pixel(w, h),
@@ -301,14 +300,6 @@ Modules.Widgets = (function()
             ImageRectSize = Vector2.new(sprite[3], sprite[4]),
             ResampleMode = Enum.ResamplerMode.Default,
         })
-        if placeholder then
-            local function update()
-                placeholder.Visible = not image.IsLoaded
-            end
-            image:GetPropertyChangedSignal("IsLoaded"):Connect(update)
-            update()
-        end
-        return image
     end
 
     function Widgets.scroll(parent, name, x, y, w, h)
@@ -862,7 +853,8 @@ Modules.Panel = (function()
             local compact = available.X < 700
             local width = compact and math.max(256, math.floor(available.X - 20)) or 900
             local height = compact and math.max(320, math.min(720, math.floor(available.Y - 54))) or 720
-            ctx.scale = math.clamp(math.min((available.X - 12) / width, (available.Y - 12) / (height + 34)), 0.01, 1)
+            local verticalPadding = compact and 12 or 48
+            ctx.scale = math.clamp(math.min((available.X - 12) / width, (available.Y - verticalPadding) / (height + 34)), 0.01, 1)
             uiScale.Scale = ctx.scale
             if renderedWidth ~= width or renderedHeight ~= height or wasCompact ~= compact then
                 renderedWidth, renderedHeight, wasCompact = width, height, compact

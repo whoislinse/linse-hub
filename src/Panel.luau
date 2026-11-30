@@ -131,7 +131,8 @@ function Panel.mount(ctx, root, navigation, controls)
         local compact = available.X < 700
         local width = compact and math.max(256, math.floor(available.X - 20)) or 900
         local height = compact and math.max(320, math.min(720, math.floor(available.Y - 54))) or 720
-        ctx.scale = math.clamp(math.min((available.X - 12) / width, (available.Y - 12) / (height + 34)), 0.01, 1)
+        local verticalPadding = compact and 12 or 48
+        ctx.scale = math.clamp(math.min((available.X - 12) / width, (available.Y - verticalPadding) / (height + 34)), 0.01, 1)
         uiScale.Scale = ctx.scale
         if renderedWidth ~= width or renderedHeight ~= height or wasCompact ~= compact then
             renderedWidth, renderedHeight, wasCompact = width, height, compact

@@ -108,15 +108,14 @@ end
 
 function Widgets.image(ctx, parent, name, x, y, w, h, fallback, color)
     local sprite = ctx.art.sprites[name]
-    local placeholder
-    if fallback and fallback ~= "" then
-        placeholder = Widgets.text(ctx, parent, name .. "Fallback", fallback, x, y, w, h, math.min(18, h), color, 600, Enum.TextXAlignment.Center)
-    end
     if not ctx.art.image or not sprite then
-        return placeholder
+        if fallback and fallback ~= "" then
+            return Widgets.text(ctx, parent, name .. "Fallback", fallback, x, y, w, h, math.min(18, h), color, 600, Enum.TextXAlignment.Center)
+        end
+        return nil
     end
 
-    local image = create("ImageLabel", parent, {
+    return create("ImageLabel", parent, {
         Name = name,
         Position = pixel(x, y),
         Size = pixel(w, h),
@@ -127,14 +126,6 @@ function Widgets.image(ctx, parent, name, x, y, w, h, fallback, color)
         ImageRectSize = Vector2.new(sprite[3], sprite[4]),
         ResampleMode = Enum.ResamplerMode.Default,
     })
-    if placeholder then
-        local function update()
-            placeholder.Visible = not image.IsLoaded
-        end
-        image:GetPropertyChangedSignal("IsLoaded"):Connect(update)
-        update()
-    end
-    return image
 end
 
 function Widgets.scroll(parent, name, x, y, w, h)
